@@ -1,0 +1,561 @@
+﻿@model Inventarios.MVC.Models.Ordenes.CrearOrdenViewModel
+@using System.Globalization
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Crear orden";
+
+    var productosJson = JsonSerializer.Serialize(
+        Model.Productos.Select(producto => new
+        {
+            id = producto.Id,
+            nombre = producto.Nombre,
+            descripcion = producto.Descripcion,
+            precio = producto.Precio,
+            stock = producto.Stock,
+            disponible = producto.Disponible
+        }));
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div class="mb-4">
+                        <h1 class="h3 mb-1">Crear orden</h1>
+                        <p class="text-muted mb-0">
+                            Busque productos y agréguelos a la orden.
+                        </p>
+                    </div>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    @if (Model.Productos == null || !Model.Productos.Any())
+                    {
+                        <div class="alert alert-warning">
+                            No fue posible obtener los productos.
+                        </div>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Volver
+                        </a>
+                    }
+                    else
+                    {
+                        <form asp-action="Crear"
+                              method="post"
+                              id="formCrearOrden">
+
+                            @Html.AntiForgeryToken()
+
+                            <div class="row g-3 align-items-end mb-4">
+
+                                <div class="col-lg-7">
+                                    <label for="buscarProducto"
+                                           class="form-label">
+                                        Buscar producto
+                                    </label>
+
+                                    <input id="buscarProducto"
+                                           type="search"
+                                           class="form-control"
+                                           placeholder="Escriba el nombre del producto..."
+                                           autocomplete="off" />
+
+                                    <div id="resultadosBusqueda"
+                                         class="list-group position-absolute shadow-sm d-none"
+                                         style="z-index: 1000; width: calc(100% - 24px); max-height: 280px; overflow-y: auto;">
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-2">
+                                    <label for="cantidadAgregar"
+                                           class="form-label">
+                                        Cantidad
+                                    </label>
+
+                                    <input id="cantidadAgregar"
+                                           type="number"
+                                           class="form-control"
+                                           min="1"
+                                           value="1" />
+                                </div>
+
+                                <div class="col-lg-3">
+                                    <button type="button"
+                                            id="btnAgregarProducto"
+                                            class="btn btn-primary w-100"
+                                            disabled>
+                                        Agregar a la orden
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="productoSeleccionadoInfo"
+                                 class="alert alert-light border d-none">
+                            </div>
+
+                            <div id="mensajeOrden"
+                                 class="alert alert-warning">
+                                Debe agregar al menos un producto.
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table align-middle"
+                                       id="tablaDetalles">
+
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th>Precio</th>
+                                            <th style="width: 150px;">Cantidad</th>
+                                            <th>Subtotal</th>
+                                            <th class="text-end">Acción</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="cuerpoDetalles">
+                                        <tr id="filaVacia">
+                                            <td colspan="5"
+                                                class="text-center text-muted py-4">
+                                                No hay productos agregados.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="contenedorCamposOcultos"></div>
+
+                            <div class="d-flex flex-wrap justify-content-between
+                                        align-items-center gap-3 border-top pt-4">
+
+                                <div>
+                                    <span class="text-muted">
+                                        Productos diferentes:
+                                    </span>
+
+                                    <strong id="cantidadProductos"
+                                            class="ms-1">
+                                        0
+                                    </strong>
+
+                                    <span class="text-muted ms-3">
+                                        Unidades:
+                                    </span>
+
+                                    <strong id="cantidadUnidades"
+                                            class="ms-1">
+                                        0
+                                    </strong>
+
+                                    <span class="text-muted ms-3">
+                                        Total:
+                                    </span>
+
+                                    <strong id="totalOrden"
+                                            class="fs-4 ms-1">
+                                        ₡0,00
+                                    </strong>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Index"
+                                       class="btn btn-outline-secondary">
+                                        Cancelar
+                                    </a>
+
+                                    <button type="submit"
+                                            id="btnCrearOrden"
+                                            class="btn btn-primary"
+                                            disabled>
+                                        Crear orden
+                                    </button>
+                                </div>
+                            </div>
+
+                        </form>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const productos = @Html.Raw(productosJson);
+
+            const buscador =
+                document.getElementById("buscarProducto");
+
+            const resultados =
+                document.getElementById("resultadosBusqueda");
+
+            const cantidadAgregar =
+                document.getElementById("cantidadAgregar");
+
+            const botonAgregar =
+                document.getElementById("btnAgregarProducto");
+
+            const infoSeleccionado =
+                document.getElementById("productoSeleccionadoInfo");
+
+            const cuerpoDetalles =
+                document.getElementById("cuerpoDetalles");
+
+            const filaVacia =
+                document.getElementById("filaVacia");
+
+            const contenedorCampos =
+                document.getElementById("contenedorCamposOcultos");
+
+            const mensajeOrden =
+                document.getElementById("mensajeOrden");
+
+            const cantidadProductos =
+                document.getElementById("cantidadProductos");
+
+            const cantidadUnidades =
+                document.getElementById("cantidadUnidades");
+
+            const totalOrden =
+                document.getElementById("totalOrden");
+
+            const botonCrear =
+                document.getElementById("btnCrearOrden");
+
+            const formulario =
+                document.getElementById("formCrearOrden");
+
+            let productoSeleccionado = null;
+            let detalles = [];
+
+            const productosDisponibles = productos.filter(function (producto) {
+                return producto.disponible && producto.stock > 0;
+            });
+
+            function formatoMoneda(valor) {
+                return Number(valor).toLocaleString(
+                    "es-CR",
+                    {
+                        style: "currency",
+                        currency: "CRC",
+                        minimumFractionDigits: 2
+                    });
+            }
+
+            function mostrarResultados() {
+                const texto = buscador.value.trim().toLowerCase();
+
+                resultados.innerHTML = "";
+
+                if (texto.length === 0) {
+                    resultados.classList.add("d-none");
+                    return;
+                }
+
+                const coincidencias = productosDisponibles
+                    .filter(function (producto) {
+                        return producto.nombre.toLowerCase().includes(texto)
+                            || producto.descripcion.toLowerCase().includes(texto);
+                    })
+                    .slice(0, 10);
+
+                if (coincidencias.length === 0) {
+                    const elemento = document.createElement("div");
+                    elemento.className = "list-group-item text-muted";
+                    elemento.textContent = "No se encontraron productos.";
+                    resultados.appendChild(elemento);
+                } else {
+                    coincidencias.forEach(function (producto) {
+
+                        const boton = document.createElement("button");
+                        boton.type = "button";
+                        boton.className =
+                            "list-group-item list-group-item-action";
+
+                        boton.innerHTML = `
+                            <div class="d-flex justify-content-between">
+                                <strong>${producto.nombre}</strong>
+                                <span>${formatoMoneda(producto.precio)}</span>
+                            </div>
+                            <div class="small text-muted">
+                                ${producto.descripcion}
+                            </div>
+                            <div class="small">
+                                Stock disponible: ${producto.stock}
+                            </div>
+                        `;
+
+                        boton.addEventListener("click", function () {
+                            seleccionarProducto(producto);
+                        });
+
+                        resultados.appendChild(boton);
+                    });
+                }
+
+                resultados.classList.remove("d-none");
+            }
+
+            function seleccionarProducto(producto) {
+                productoSeleccionado = producto;
+
+                buscador.value = producto.nombre;
+                resultados.classList.add("d-none");
+
+                cantidadAgregar.max = producto.stock;
+                cantidadAgregar.value = 1;
+
+                infoSeleccionado.innerHTML = `
+                    <strong>${producto.nombre}</strong>
+                    <span class="ms-2 text-muted">
+                        ${formatoMoneda(producto.precio)}
+                    </span>
+                    <span class="ms-2 badge bg-success">
+                        Stock: ${producto.stock}
+                    </span>
+                `;
+
+                infoSeleccionado.classList.remove("d-none");
+                botonAgregar.disabled = false;
+            }
+
+            function agregarProducto() {
+                if (!productoSeleccionado) {
+                    return;
+                }
+
+                let cantidad = Number(cantidadAgregar.value);
+
+                if (!Number.isInteger(cantidad) || cantidad <= 0) {
+                    alert("La cantidad debe ser mayor que cero.");
+                    return;
+                }
+
+                const detalleExistente = detalles.find(function (detalle) {
+                    return detalle.productoId === productoSeleccionado.id;
+                });
+
+                const cantidadActual =
+                    detalleExistente ? detalleExistente.cantidad : 0;
+
+                if (cantidadActual + cantidad > productoSeleccionado.stock) {
+                    alert(
+                        `No puede agregar más de ${productoSeleccionado.stock} unidades.`
+                    );
+                    return;
+                }
+
+                if (detalleExistente) {
+                    detalleExistente.cantidad += cantidad;
+                } else {
+                    detalles.push({
+                        productoId: productoSeleccionado.id,
+                        nombreProducto: productoSeleccionado.nombre,
+                        precioUnitario: productoSeleccionado.precio,
+                        stock: productoSeleccionado.stock,
+                        cantidad: cantidad
+                    });
+                }
+
+                productoSeleccionado = null;
+                buscador.value = "";
+                cantidadAgregar.value = 1;
+                infoSeleccionado.classList.add("d-none");
+                botonAgregar.disabled = true;
+
+                renderizarDetalles();
+            }
+
+            function cambiarCantidad(productoId, nuevaCantidad) {
+                const detalle = detalles.find(function (elemento) {
+                    return elemento.productoId === productoId;
+                });
+
+                if (!detalle) {
+                    return;
+                }
+
+                let cantidad = Number(nuevaCantidad);
+
+                if (!Number.isInteger(cantidad) || cantidad < 1) {
+                    cantidad = 1;
+                }
+
+                if (cantidad > detalle.stock) {
+                    cantidad = detalle.stock;
+                }
+
+                detalle.cantidad = cantidad;
+                renderizarDetalles();
+            }
+
+            function eliminarProducto(productoId) {
+                detalles = detalles.filter(function (detalle) {
+                    return detalle.productoId !== productoId;
+                });
+
+                renderizarDetalles();
+            }
+
+            function renderizarDetalles() {
+                cuerpoDetalles.innerHTML = "";
+                contenedorCampos.innerHTML = "";
+
+                if (detalles.length === 0) {
+                    cuerpoDetalles.innerHTML = `
+                        <tr>
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+                                No hay productos agregados.
+                            </td>
+                        </tr>
+                    `;
+
+                    mensajeOrden.classList.remove("d-none");
+                    botonCrear.disabled = true;
+                } else {
+                    mensajeOrden.classList.add("d-none");
+                    botonCrear.disabled = false;
+
+                    detalles.forEach(function (detalle, indice) {
+                        const subtotal =
+                            detalle.precioUnitario * detalle.cantidad;
+
+                        const fila = document.createElement("tr");
+
+                        fila.innerHTML = `
+                            <td>
+                                <strong>${detalle.nombreProducto}</strong>
+                                <div class="small text-muted">
+                                    Stock disponible: ${detalle.stock}
+                                </div>
+                            </td>
+
+                            <td>
+                                ${formatoMoneda(detalle.precioUnitario)}
+                            </td>
+
+                            <td>
+                                <input type="number"
+                                       min="1"
+                                       max="${detalle.stock}"
+                                       value="${detalle.cantidad}"
+                                       class="form-control"
+                                       data-producto-id="${detalle.productoId}">
+                            </td>
+
+                            <td>
+                                ${formatoMoneda(subtotal)}
+                            </td>
+
+                            <td class="text-end">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-eliminar-id="${detalle.productoId}">
+                                    Eliminar
+                                </button>
+                            </td>
+                        `;
+
+                        cuerpoDetalles.appendChild(fila);
+
+                        contenedorCampos.insertAdjacentHTML(
+                            "beforeend",
+                            `
+                            <input type="hidden"
+                                   name="Detalles[${indice}].ProductoId"
+                                   value="${detalle.productoId}" />
+
+                            <input type="hidden"
+                                   name="Detalles[${indice}].NombreProducto"
+                                   value="${detalle.nombreProducto}" />
+
+                            <input type="hidden"
+                                   name="Detalles[${indice}].PrecioUnitario"
+                                   value="${detalle.precioUnitario}" />
+
+                            <input type="hidden"
+                                   name="Detalles[${indice}].Cantidad"
+                                   value="${detalle.cantidad}" />
+                            `
+                        );
+                    });
+
+                    cuerpoDetalles
+                        .querySelectorAll("input[data-producto-id]")
+                        .forEach(function (input) {
+                            input.addEventListener("change", function () {
+                                cambiarCantidad(
+                                    Number(input.dataset.productoId),
+                                    input.value
+                                );
+                            });
+                        });
+
+                    cuerpoDetalles
+                        .querySelectorAll("button[data-eliminar-id]")
+                        .forEach(function (boton) {
+                            boton.addEventListener("click", function () {
+                                eliminarProducto(
+                                    Number(boton.dataset.eliminarId)
+                                );
+                            });
+                        });
+                }
+
+                actualizarResumen();
+            }
+
+            function actualizarResumen() {
+                const unidades = detalles.reduce(function (total, detalle) {
+                    return total + detalle.cantidad;
+                }, 0);
+
+                const total = detalles.reduce(function (acumulado, detalle) {
+                    return acumulado
+                        + detalle.precioUnitario * detalle.cantidad;
+                }, 0);
+
+                cantidadProductos.textContent = detalles.length;
+                cantidadUnidades.textContent = unidades;
+                totalOrden.textContent = formatoMoneda(total);
+            }
+
+            buscador.addEventListener("input", mostrarResultados);
+
+            botonAgregar.addEventListener("click", agregarProducto);
+
+            formulario.addEventListener("submit", function (evento) {
+                if (detalles.length === 0) {
+                    evento.preventDefault();
+                    mensajeOrden.classList.remove("d-none");
+                }
+            });
+
+            document.addEventListener("click", function (evento) {
+                if (!resultados.contains(evento.target)
+                    && evento.target !== buscador) {
+                    resultados.classList.add("d-none");
+                }
+            });
+
+            renderizarDetalles();
+        });
+    </script>
+}

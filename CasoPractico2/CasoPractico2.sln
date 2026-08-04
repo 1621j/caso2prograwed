@@ -1,0 +1,61 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36202.13 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Inventarios.API", "Inventarios.API\Inventarios.API.csproj", "{A3AC410C-BB0C-498D-9AEF-885B200F78E2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordenes.API", "Ordenes.API\Ordenes.API.csproj", "{2E908D9B-FD62-468D-AB61-BE9498A6803C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Inventarios.MVC", "Inventarios.MVC\Inventarios.MVC.csproj", "{C16BC80A-CDDF-40FC-B22D-BA96AD9C5B7F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Inventarios.BLL", "Inventarios.BLL\Inventarios.BLL.csproj", "{AB150D67-6B65-47C5-9F92-DDFF17D0E3D4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Inventarios.DAL", "Inventarios.DAL\Inventarios.DAL.csproj", "{8B0593B1-2257-417A-82DA-CD8CB9ED66D2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordenes.BLL", "Ordenes.BLL\Ordenes.BLL.csproj", "{9DAD0A5A-1B2E-4B78-A16C-A3E1A619CFA8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordenes.DAL", "Ordenes.DAL\Ordenes.DAL.csproj", "{2C157707-16BB-423D-9AC4-873870DA3E41}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A3AC410C-BB0C-498D-9AEF-885B200F78E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3AC410C-BB0C-498D-9AEF-885B200F78E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3AC410C-BB0C-498D-9AEF-885B200F78E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3AC410C-BB0C-498D-9AEF-885B200F78E2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E908D9B-FD62-468D-AB61-BE9498A6803C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E908D9B-FD62-468D-AB61-BE9498A6803C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E908D9B-FD62-468D-AB61-BE9498A6803C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E908D9B-FD62-468D-AB61-BE9498A6803C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C16BC80A-CDDF-40FC-B22D-BA96AD9C5B7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C16BC80A-CDDF-40FC-B22D-BA96AD9C5B7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C16BC80A-CDDF-40FC-B22D-BA96AD9C5B7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C16BC80A-CDDF-40FC-B22D-BA96AD9C5B7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AB150D67-6B65-47C5-9F92-DDFF17D0E3D4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB150D67-6B65-47C5-9F92-DDFF17D0E3D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB150D67-6B65-47C5-9F92-DDFF17D0E3D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB150D67-6B65-47C5-9F92-DDFF17D0E3D4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B0593B1-2257-417A-82DA-CD8CB9ED66D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B0593B1-2257-417A-82DA-CD8CB9ED66D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B0593B1-2257-417A-82DA-CD8CB9ED66D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B0593B1-2257-417A-82DA-CD8CB9ED66D2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9DAD0A5A-1B2E-4B78-A16C-A3E1A619CFA8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9DAD0A5A-1B2E-4B78-A16C-A3E1A619CFA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9DAD0A5A-1B2E-4B78-A16C-A3E1A619CFA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9DAD0A5A-1B2E-4B78-A16C-A3E1A619CFA8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C157707-16BB-423D-9AC4-873870DA3E41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C157707-16BB-423D-9AC4-873870DA3E41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C157707-16BB-423D-9AC4-873870DA3E41}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C157707-16BB-423D-9AC4-873870DA3E41}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3208862B-6C3E-4BD8-A7B2-DEC6CFAD55EE}
+	EndGlobalSection
+EndGlobal

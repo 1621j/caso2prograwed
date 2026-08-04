@@ -1,0 +1,270 @@
+﻿@model List<Inventarios.MVC.Models.Ordenes.OrdenViewModel>
+
+@{
+    ViewData["Title"] = "Órdenes";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="h2 mb-1">
+                Órdenes
+            </h1>
+
+            <p class="text-muted mb-0">
+                Administración de órdenes del inventario.
+            </p>
+        </div>
+
+        <a asp-action="Crear"
+           class="btn btn-primary">
+            Nueva orden
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Mensaje"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            No existen órdenes registradas.
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Número</th>
+                            <th>Fecha</th>
+                            <th>Unidades</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th class="text-end">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var orden in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>
+                                        #@orden.Id
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @orden.Fecha.ToString(
+                                    "dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>
+                            @orden.Detalles.Sum(
+                                                        detalle =>
+                                                        detalle.Cantidad)
+                        </td>
+
+                        <td>
+                            ₡@orden.Total.ToString("N2")
+                        </td>
+
+                        <td>
+                            @if (orden.Estado == "Activa")
+                                    {
+                                        <span class="badge bg-success">
+                                            Activa
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Cancelada
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a asp-action="Detalle"
+                                       asp-route-id="@orden.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Detalle
+                                    </a>
+
+                                    @if (orden.Estado == "Activa")
+                                    {
+                                        <form asp-action="Cancelar"
+                                              asp-route-id="@orden.Id"
+                                              method="post"
+                                              class="d-inline formulario-cancelar">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Cancelar
+                                            </button>
+                                        </form>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade"
+     id="modalCancelar"
+     tabindex="-1"
+     aria-labelledby="tituloModalCancelar"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title"
+                    id="tituloModalCancelar">
+
+                    Confirmar cancelación
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <p>
+                    ¿Desea cancelar esta orden?
+                </p>
+
+                <div class="alert alert-warning mb-0">
+                    Las cantidades de todos los productos serán restauradas al inventario.
+                </div>
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+
+                    Volver
+                </button>
+
+                <button type="button"
+                        class="btn btn-danger"
+                        id="confirmarCancelacion">
+
+                    Sí, cancelar orden
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const formularios =
+                document.querySelectorAll(
+                    ".formulario-cancelar");
+
+            const botonConfirmar =
+                document.getElementById(
+                    "confirmarCancelacion");
+
+            const elementoModal =
+                document.getElementById(
+                    "modalCancelar");
+
+            const modal =
+                new bootstrap.Modal(
+                    elementoModal);
+
+            let formularioSeleccionado = null;
+
+            formularios.forEach(function (formulario) {
+
+                formulario.addEventListener(
+                    "submit",
+                    function (evento) {
+
+                        evento.preventDefault();
+
+                        formularioSeleccionado =
+                            formulario;
+
+                        modal.show();
+                    });
+            });
+
+            botonConfirmar.addEventListener(
+                "click",
+                function () {
+
+                    if (formularioSeleccionado) {
+                        formularioSeleccionado.submit();
+                    }
+                });
+        });
+    </script>
+}

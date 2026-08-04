@@ -1,0 +1,148 @@
+﻿@model Inventarios.MVC.Models.Inventarios.ProductoViewModel
+
+@{
+    ViewData["Title"] = "Detalle del producto";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between
+                                align-items-start mb-4">
+
+                        <div>
+                            <h1 class="h3 mb-1">
+                                @Model.Nombre
+                            </h1>
+
+                            <p class="text-muted mb-0">
+                                Información del producto
+                            </p>
+                        </div>
+
+                        @if (Model.Disponible)
+                        {
+                            <span class="badge bg-success fs-6">
+                                Disponible
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-6">
+                                No disponible
+                            </span>
+                        }
+
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+
+                                <span class="text-muted small">
+                                    Identificador
+                                </span>
+
+                                <div class="fw-semibold">
+                                    #@Model.Id
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+
+                                <span class="text-muted small">
+                                    Precio
+                                </span>
+
+                                <div class="fw-semibold">
+                                    ₡@Model.Precio.ToString("N2")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+
+                                <span class="text-muted small">
+                                    Stock actual
+                                </span>
+
+                                <div class="fw-semibold">
+                                    @Model.Stock unidades
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+
+                                <span class="text-muted small">
+                                    Estado
+                                </span>
+
+                                <div class="fw-semibold">
+                                    @(Model.Disponible
+                                                                        ? "Disponible"
+                                                                        : "No disponible")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="border rounded p-3">
+
+                                <span class="text-muted small">
+                                    Descripción
+                                </span>
+
+                                <div class="mt-1">
+                                    @if (string.IsNullOrWhiteSpace(
+                                                                        Model.Descripcion))
+                                    {
+                                        <span class="text-muted">
+                                            Sin descripción.
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        @Model.Descripcion
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <a asp-action="Editar"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-primary">
+                            Editar
+                        </a>
+
+                        <a asp-action="Stock"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-dark">
+                            Actualizar stock
+                        </a>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Volver
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

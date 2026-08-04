@@ -1,0 +1,6 @@
+@Ordenes.API_HostAddress = http://localhost:5183
+
+GET {{Ordenes.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

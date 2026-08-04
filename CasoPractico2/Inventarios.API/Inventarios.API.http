@@ -1,0 +1,6 @@
+@Inventarios.API_HostAddress = http://localhost:5138
+
+GET {{Inventarios.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

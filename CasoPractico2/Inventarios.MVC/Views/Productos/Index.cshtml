@@ -1,0 +1,312 @@
+﻿@model List<Inventarios.MVC.Models.Inventarios.ProductoViewModel>
+
+@{
+    ViewData["Title"] = "Productos";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Productos</h1>
+
+            <p class="text-muted mb-0">
+                Administración y control del inventario.
+            </p>
+        </div>
+
+        <a asp-action="Crear"
+           class="btn btn-primary">
+            Nuevo producto
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Mensaje"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            No existen productos registrados.
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body border-bottom">
+
+                <div class="row align-items-center g-3">
+
+                    <div class="col-md-8">
+                        <label for="buscarProducto"
+                               class="form-label">
+                            Buscar producto
+                        </label>
+
+                        <input id="buscarProducto"
+                               type="search"
+                               class="form-control"
+                               placeholder="Escriba el nombre o descripción..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="filtroEstado"
+                               class="form-label">
+                            Estado
+                        </label>
+
+                        <select id="filtroEstado"
+                                class="form-select">
+
+                            <option value="todos">
+                                Todos
+                            </option>
+
+                            <option value="disponible">
+                                Disponibles
+                            </option>
+
+                            <option value="no-disponible">
+                                No disponibles
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0"
+                       id="tablaProductos">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var producto in Model)
+                        {
+                            string estadoFiltro = producto.Disponible
+                                ? "disponible"
+                                : "no-disponible";
+
+                            <tr data-busqueda="@($"{producto.Nombre} {producto.Descripcion}".ToLower())"
+                                data-estado="@estadoFiltro">
+
+                                <td>
+                                    <strong>
+                                        @producto.Nombre
+                                    </strong>
+
+                                    <div class="small text-muted">
+                                        @producto.Descripcion
+                                    </div>
+                                </td>
+
+                                <td>
+                                    ₡@producto.Precio.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @if (producto.Stock <= 5)
+                                    {
+                                        <span class="badge bg-danger">
+                                            @producto.Stock
+                                        </span>
+
+                                        <div class="small text-danger mt-1">
+                                            Stock bajo
+                                        </div>
+                                    }
+                                    else if (producto.Stock <= 10)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            @producto.Stock
+                                        </span>
+
+                                        <div class="small text-muted mt-1">
+                                            Stock medio
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            @producto.Stock
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (producto.Disponible)
+                                    {
+                                        <span class="badge bg-success">
+                                            Disponible
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            No disponible
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a asp-action="Detalle"
+                                       asp-route-id="@producto.Id"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        Detalle
+                                    </a>
+
+                                    <a asp-action="Editar"
+                                       asp-route-id="@producto.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Editar
+                                    </a>
+
+                                    <a asp-action="Stock"
+                                       asp-route-id="@producto.Id"
+                                       class="btn btn-sm btn-outline-dark">
+                                        Stock
+                                    </a>
+
+                                </td>
+                            </tr>
+                        }
+
+                        <tr id="filaSinResultados"
+                            class="d-none">
+
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+
+                                No se encontraron productos con los filtros seleccionados.
+
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const buscador =
+                document.getElementById("buscarProducto");
+
+            const filtroEstado =
+                document.getElementById("filtroEstado");
+
+            const filas =
+                document.querySelectorAll(
+                    "#tablaProductos tbody tr[data-busqueda]");
+
+            const filaSinResultados =
+                document.getElementById("filaSinResultados");
+
+            function aplicarFiltros() {
+
+                const texto =
+                    buscador.value
+                        .trim()
+                        .toLowerCase();
+
+                const estado =
+                    filtroEstado.value;
+
+                let resultadosVisibles = 0;
+
+                filas.forEach(function (fila) {
+
+                    const textoFila =
+                        fila.dataset.busqueda || "";
+
+                    const estadoFila =
+                        fila.dataset.estado || "";
+
+                    const coincideTexto =
+                        texto === "" ||
+                        textoFila.includes(texto);
+
+                    const coincideEstado =
+                        estado === "todos" ||
+                        estadoFila === estado;
+
+                    const mostrar =
+                        coincideTexto &&
+                        coincideEstado;
+
+                    fila.classList.toggle(
+                        "d-none",
+                        !mostrar);
+
+                    if (mostrar) {
+                        resultadosVisibles++;
+                    }
+                });
+
+                filaSinResultados.classList.toggle(
+                    "d-none",
+                    resultadosVisibles > 0);
+            }
+
+            buscador.addEventListener(
+                "input",
+                aplicarFiltros);
+
+            filtroEstado.addEventListener(
+                "change",
+                aplicarFiltros);
+        });
+    </script>
+}

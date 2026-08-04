@@ -1,0 +1,111 @@
+﻿@model Inventarios.MVC.Models.Inventarios.ActualizarStockViewModel
+
+@{
+    ViewData["Title"] = "Actualizar stock";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div class="mb-4">
+                        <h1 class="h3 mb-1">
+                            Actualizar stock
+                        </h1>
+
+                        <p class="text-muted mb-0">
+                            Producto:
+                            <strong>@Model.NombreProducto</strong>
+                        </p>
+                    </div>
+
+                    <div class="alert alert-info">
+                        Stock actual:
+                        <strong>@Model.StockActual</strong>
+                    </div>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    <form asp-action="Stock" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input asp-for="ProductoId"
+                               type="hidden" />
+
+                        <input asp-for="NombreProducto"
+                               type="hidden" />
+
+                        <input asp-for="StockActual"
+                               type="hidden" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Cantidad"
+                                   class="form-label">
+                                Cantidad
+                            </label>
+
+                            <input asp-for="Cantidad"
+                                   class="form-control"
+                                   type="number"
+                                   min="1" />
+
+                            <span asp-validation-for="Cantidad"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Sumar"
+                                   class="form-label">
+                                Operación
+                            </label>
+
+                            <select asp-for="Sumar"
+                                    class="form-select">
+
+                                <option value="true">
+                                    Sumar existencias
+                                </option>
+
+                                <option value="false">
+                                    Restar existencias
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Actualizar stock
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
